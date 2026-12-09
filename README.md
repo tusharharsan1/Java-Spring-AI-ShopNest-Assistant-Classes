@@ -7,6 +7,7 @@ This is the project we build in the Spring AI module: a shopping assistant for S
 | Class | Tag | What the class adds |
 |---|---|---|
 | 1. Intro to LLMs and Prompt Engineering | `class-1` | `POST /chat`: one `ChatClient` call with the shop's rules |
+| 2. Turning Messy Input into Trusted Data | `class-2` | `POST /find`: the model fills `SearchCriteria` (structured output), Java checks it, the catalog service returns real products |
 
 ## Get the code of one class
 
@@ -26,6 +27,10 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
    - Mac or Linux: add `export GEMINI_API_KEY=your-key` to `~/.zshrc` (or `~/.bashrc`), then open a new terminal.
    - Windows: `setx GEMINI_API_KEY "your-key"`, then open a new terminal.
 4. **The ShopNest services:** MySQL and the auth service on port 8081, and Redis and the catalog service on port 8080.
+
+## Tests
+
+`mvn test` runs the Java checks on `SearchCriteria`. They need no key and no other service.
 
 ## Run it
 
