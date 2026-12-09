@@ -1,0 +1,48 @@
+# ShopNest Assistant: the code of every class
+
+This is the project we build in the Spring AI module: a shopping assistant for ShopNest, built with Spring Boot 4.1.3, Spring AI 2.0.3 and Gemini.
+
+**One commit for each class.** The commit "Class N" holds the project as it is at the end of class N. Each one also has a tag, so you can jump straight to it.
+
+| Class | Tag | What the class adds |
+|---|---|---|
+| 1. Intro to LLMs and Prompt Engineering | `class-1` | `POST /chat`: one `ChatClient` call with the shop's rules |
+
+## Before a class: the given files
+
+The folder `given/` has the files to add **before** each class. Some are starters with `TODO` lines that we fill in during class, so they are not the same as the finished code.
+
+| Class | Folder | Start from |
+|---|---|---|
+| 1 | `given/class-1/` | Nothing. It holds the starter project. |
+
+Each folder has a `README.md` that says where every file goes, and which lines to add to `pom.xml` and `application.properties`.
+
+An older tag doesn't have the folders of later classes. So open the folder on GitHub, or copy it out, before you run `git checkout`.
+
+## Get the code of one class
+
+```bash
+git clone <this repository's link>
+cd Java-Spring-AI-ShopNest-Assistant-Classes
+git checkout class-1
+```
+
+To see only what a class added, open its commit on GitHub, or run `git diff class-1 class-2`.
+
+## What you need
+
+1. Java 17 or newer, Maven and Postman.
+2. **Your own Gemini key** from Google AI Studio (aistudio.google.com > Get API key > Create API key). The free tier is enough. Do not share your key with others.
+3. **Keep the key in an environment variable**, never in a file of this project:
+   - Mac or Linux: add `export GEMINI_API_KEY=your-key` to `~/.zshrc` (or `~/.bashrc`), then open a new terminal.
+   - Windows: `setx GEMINI_API_KEY "your-key"`, then open a new terminal.
+4. **The ShopNest services:** MySQL and the auth service on port 8081, and Redis and the catalog service on port 8080.
+
+## Run it
+
+1. Start the assistant in this folder with `mvn spring-boot:run`. It starts on port 8086.
+2. In Postman, import `postman/ShopNest-Assistant.postman_collection.json`.
+3. Send **0 Setup > Sign up (once)**, then **Log in (saves token)**. Every request to the assistant needs this token.
+4. Load the products once: right-click the folder **0b Seed the catalog**, choose **Run**, pick `postman/products.csv` as the data file, and run it. It adds 30 products. Running it again adds copies.
+5. Open the folder of the class and send its requests in order.
