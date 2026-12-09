@@ -795,6 +795,171 @@
           }
         }
       ]
+    },
+    {
+      "name": "Class 2 - Messy input to trusted data",
+      "item": [
+        {
+          "name": "1. Catalog: Asha's whole sentence finds nothing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{catalog}}/products/search?query=hey i need some cheap laptop for college, budget is around 600 bucks max"
+          }
+        },
+        {
+          "name": "2. Catalog: the two fields we pulled out by hand",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{catalog}}/products/search?query=laptop&maxPrice=600&size=5&sortBy=price"
+          }
+        },
+        {
+          "name": "2a. Chat: ask the model for the word and the budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can you find the search word and the maximum price in this message? hey i need some cheap laptop for college, budget is around 600 bucks max\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2b. Chat: the same, with \"15 inch\"",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can you find the search word and the maximum price in this message? hey i need some cheap 15 inch laptop for college, budget is around 600 bucks max\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Find: Asha's message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"hey i need some cheap laptop for college, budget is around 600 bucks max\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4. Catalog: what a two-word search would cost us",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{catalog}}/products/search?query=gaming laptop&maxPrice=600&size=5&sortBy=price"
+          }
+        },
+        {
+          "name": "5. Find: no product in the message (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hi, how are you?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6. Find: a gaming laptop (passes the check, still misses)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I want a gaming laptop under 800 dollars\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7. Find: a bag for my laptop (passes the check, still misses)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I need a bag to carry my laptop, under $50\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Your turn: no budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Show me a laptop\"\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Optional: under a grand",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/find",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I need a laptop for something under a grand\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }
