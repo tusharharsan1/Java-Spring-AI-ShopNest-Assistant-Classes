@@ -1033,7 +1033,7 @@
             "url": "{{assistant}}/chat",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"conversationId\": \"laptop-hunt\",\n  \"message\": \"What was my budget again, and what do I need it for?\"\n}"
+              "raw": "{\n  \"conversationId\": \"laptop-hunt\",\n  \"message\": \"What was my budget again?\"\n}"
             },
             "description": "Same conversationId: the earlier messages are sent to the model again, so it knows 600 dollars."
           }
