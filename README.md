@@ -1,6 +1,6 @@
 # ShopNest Assistant: the code of every class
 
-This is the project we build in the Spring AI module: a shopping assistant for ShopNest, built with Spring Boot 4.1.3, Spring AI 2.0.3 and Gemini.
+This is the project we build in the Spring AI module: a shopping assistant for ShopNest, built with Spring Boot 4.1.3, Spring AI and Gemini. Classes 1 and 2 use Spring AI 2.0.3; from Class 3 on, Spring AI 2.1.0.
 
 **One commit for each class.** The commit "Class N" holds the project as it is at the end of class N. Each one also has a tag, so you can jump straight to it.
 
@@ -8,6 +8,7 @@ This is the project we build in the Spring AI module: a shopping assistant for S
 |---|---|---|
 | 1. Intro to LLMs and Prompt Engineering | `class-1` | `POST /chat`: one `ChatClient` call with the shop's rules |
 | 2. Turning Messy Input into Trusted Data | `class-2` | `POST /find`: the model fills `SearchCriteria` (structured output), Java checks it, the catalog service returns real products |
+| 3. Memory, retry loops and safe confirmation | `class-3` | Chat memory per chat (`conversationId`), the logger that prints every model call, `validateSchema()`, and `POST /proposals` + `/proposals/{id}/confirm`: Java makes and checks the order, saved in MySQL |
 
 ## Before a class: the given files
 
@@ -17,6 +18,7 @@ The folder `given/` has the files to add **before** each class. Some are starter
 |---|---|---|
 | 1 | `given/class-1/` | Nothing. It holds the starter project. |
 | 2 | `given/class-2/` | Tag `class-1` |
+| 3 | `given/class-3/` | Tag `class-2` |
 
 Each folder has a `README.md` that says where every file goes, and which lines to add to `pom.xml` and `application.properties`.
 
@@ -39,11 +41,12 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
 3. **Keep the key in an environment variable**, never in a file of this project:
    - Mac or Linux: add `export GEMINI_API_KEY=your-key` to `~/.zshrc` (or `~/.bashrc`), then open a new terminal.
    - Windows: `setx GEMINI_API_KEY "your-key"`, then open a new terminal.
+   - From Class 3 the assistant also saves orders in MySQL. Put your MySQL root password in `DB_PASSWORD` the same way. The database `assistant` is made on the first start.
 4. **The ShopNest services:** MySQL and the auth service on port 8081, and Redis and the catalog service on port 8080.
 
 ## Tests
 
-`mvn test` runs the Java checks on `SearchCriteria`. They need no key and no other service.
+`mvn test` runs the Java checks on `SearchCriteria` and, from Class 3, on the order rules. They need no key, no MySQL and no other service.
 
 ## Run it
 

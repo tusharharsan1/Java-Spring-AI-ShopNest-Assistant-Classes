@@ -38,4 +38,10 @@ public class CatalogClient {
                 .body(Page.class);
         return page == null ? List.of() : page.content();
     }
+
+    // >>> Class 3
+    public Product get(String id) {
+        return http.get().uri("/products/{id}", id).retrieve().body(Product.class);
+    }
+    // <<< Class 3
 }

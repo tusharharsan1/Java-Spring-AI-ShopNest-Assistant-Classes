@@ -960,6 +960,345 @@
           }
         }
       ]
+    },
+    {
+      "name": "Class 3 - Memory, a safer shape check, and safe confirmation",
+      "item": [
+        {
+          "name": "1. Before memory: tell it your budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{assistant}}/chat"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hi, I am Asha. My budget is 600 dollars and I need a laptop for college.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Before memory: ask for it back",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{assistant}}/chat"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What was my budget again?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "3. Memory 1: chat \"laptop-hunt\", tell it your budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"laptop-hunt\",\n  \"message\": \"Hi, I am Asha. My budget is 600 dollars and I need a laptop for college.\"\n}"
+            },
+            "description": "No conversationId, so the server starts a new chat and returns its id."
+          }
+        },
+        {
+          "name": "4. Memory 2: same chat, it remembers the budget",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"laptop-hunt\",\n  \"message\": \"What was my budget again, and what do I need it for?\"\n}"
+            },
+            "description": "Same conversationId: the earlier messages are sent to the model again, so it knows 600 dollars."
+          }
+        },
+        {
+          "name": "5. Memory 3: chat \"gift-ideas\" starts empty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"gift-ideas\",\n  \"message\": \"What was my budget again?\"\n}"
+            },
+            "description": "No conversationId: a fresh chat. It does not know the budget."
+          }
+        },
+        {
+          "name": "6. Chat with no conversationId: 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What was my budget again?\"\n}"
+            },
+            "description": "No conversationId: a fresh chat. It does not know the budget."
+          }
+        },
+        {
+          "name": "7. Find: Show me a laptop (the shape check)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{assistant}}/find"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Show me a laptop\"\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Find: laptops for free (our rule, one more try)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{assistant}}/find"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Show me laptops for free\"\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Pick a laptop from the catalog (saves productId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{catalog}}/products/search?query=Lenovo IdeaPad&size=1",
+            "description": "Class 3 does not depend on Class 2: it picks its own product."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('productId', pm.response.json().content[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Propose an order (saves proposalId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('proposalId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Confirm (saves orderId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals/{{proposalId}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('orderId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Confirm again: same order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals/{{proposalId}}/confirm"
+          }
+        },
+        {
+          "name": "13. Bad quantity: 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "14. Break it 1: a new proposal (saves proposalId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('proposalId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Break it 2: the shop changes the price to 599",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{catalog}}/products/{{productId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 599\n}"
+            }
+          }
+        },
+        {
+          "name": "16. Break it 3: confirm after the price change: 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/proposals/{{proposalId}}/confirm"
+          }
+        },
+        {
+          "name": "17. Break it 4: put the price back to 549",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{catalog}}/products/{{productId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 549\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

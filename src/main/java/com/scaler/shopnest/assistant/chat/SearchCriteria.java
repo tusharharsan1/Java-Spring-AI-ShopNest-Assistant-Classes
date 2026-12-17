@@ -3,13 +3,15 @@ package com.scaler.shopnest.assistant.chat;
 
 import java.math.BigDecimal;
 
+import org.jspecify.annotations.Nullable;
+
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 public record SearchCriteria(
-        @JsonPropertyDescription("One word that appears in the product name or description, like laptop, mouse or backpack")
+        @JsonPropertyDescription("One word that appears in the product name or description, like laptop, mouse or backpack. Empty when the message is not a shopping request")
         String query,
-        @JsonPropertyDescription("Highest price in USD, or null when the customer gave no budget")
-        BigDecimal maxPrice) {
+        @JsonPropertyDescription("Highest price in USD. Leave it out when the customer gave no budget")
+        @Nullable BigDecimal maxPrice) { // Class 3: @Nullable, so the schema check allows "no budget"
 
     // null means "looks fine"
     public String problem() {
