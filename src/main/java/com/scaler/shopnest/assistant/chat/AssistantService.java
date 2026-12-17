@@ -3,6 +3,10 @@ package com.scaler.shopnest.assistant.chat;
 import static org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.session.SessionService;
+import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.core.Ordered;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -16,28 +20,56 @@ public class AssistantService {
     private final ChatClient chat;
     private final ChatClient plain; // Class 2
 
-    public AssistantService(ChatClient.Builder builder) {
-        this.plain = builder.clone().build(); // Class 2: same model, no shop rules. Its only job is to turn words into data.
-        this.chat = builder.defaultSystem(RULES).build();
+    public AssistantService(ChatClient.Builder builder, SessionService sessions) { // sessions: Class 3
+        // Class 3: prints every request we send to the model, and every answer.
+        // LOWEST_PRECEDENCE - 1 puts it last in the line of advisors, right before the model,
+        // so it also sees the extra calls that validateSchema() makes.
+        SimpleLoggerAdvisor logger = new SimpleLoggerAdvisor(Ordered.LOWEST_PRECEDENCE - 1);
+
+        // Class 2: same model, no shop rules. Its only job is to turn words into data.
+        this.plain = builder.clone()
+                .defaultAdvisors(logger) // Class 3
+                .build();
+
+        this.chat = builder.defaultSystem(RULES)
+                .defaultAdvisors(SessionAdvisors.builder(sessions).build()) // Class 3: memory, adds the earlier messages of this chat to every call
+                .defaultAdvisors(logger)                                    // Class 3
+                .build();
     }
 
-    public String ask(String message) {
+    public String ask(String userId, String conversationId, String message) { // userId, conversationId: Class 3
+        // Class 3: the user id goes first, because two customers can both name a chat "laptop-hunt".
+        String chatKey = userId + ":" + conversationId;
         return chat.prompt()
                 .user(message)
+                .advisors(SessionAdvisors.session(chatKey)) // Class 3: which chat to remember
                 .call()
                 .content();
     }
 
     // >>> Class 2
     public SearchCriteria extract(String message) {
-        SearchCriteria criteria = plain.prompt()
-                .user("Turn this shopping request into search criteria: " + message)
-                .call()
-                .entity(SearchCriteria.class);
+        String request = "Turn this shopping request into search criteria: " + message;
+        SearchCriteria criteria = fill(request);
+        // >>> Class 3: our own rules said no. Try once more, and tell the model what was wrong.
+        if (criteria.problem() != null) {
+            criteria = fill(request + "\nYour last answer was wrong: " + criteria.problem());
+        }
+        // <<< Class 3
         if (criteria.problem() != null) {
             throw new ResponseStatusException(UNPROCESSABLE_ENTITY, "Could not understand the request: " + criteria.problem());
         }
         return criteria;
+    }
+
+    // The model fills our record.
+    private SearchCriteria fill(String request) {
+        return plain.prompt()
+                .user(request)
+                .call()
+                // Class 3: validateSchema() checks the JSON against our record.
+                // If it does not fit, Spring AI asks the model again by itself, up to 3 more times.
+                .entity(SearchCriteria.class, spec -> spec.validateSchema());
     }
     // <<< Class 2
 }
