@@ -9,6 +9,7 @@ This is the project we build in the Spring AI module: a shopping assistant for S
 | 1. Intro to LLMs and Prompt Engineering | `class-1` | `POST /chat`: one `ChatClient` call with the shop's rules |
 | 2. Turning Messy Input into Trusted Data | `class-2` | `POST /find`: the model fills `SearchCriteria` (structured output), Java checks it, the catalog service returns real products |
 | 3. Workflow, memory and safe confirmation | `class-3` | Chat memory per chat (`conversationId`), the logger that prints every model call, `validateSchema()`, and `POST /proposals` + `/proposals/{id}/confirm`: Java makes and checks the order, saved in MySQL |
+| 4. Embeddings, vector search and grounded answers | `class-4` | `POST /policies/index`, `/policies/search` and `/policies/ask`: the shop's policy files become searchable pieces, and the model answers only from the pieces we find |
 
 ## Get the code of one class
 
@@ -32,7 +33,7 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
 
 ## Tests
 
-`mvn test` runs the Java checks on `SearchCriteria` and, from Class 3, on the order rules. They need no key, no MySQL and no other service.
+`mvn test` runs the Java checks on `SearchCriteria`, from Class 3 on the order rules, and from Class 4 on the policy index. They need no key, no MySQL and no other service.
 
 ## Run it
 
