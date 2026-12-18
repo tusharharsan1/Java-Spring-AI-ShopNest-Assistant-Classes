@@ -1299,6 +1299,209 @@
           }
         }
       ]
+    },
+    {
+      "name": "Class 4 - Search by meaning and answers from our policies",
+      "item": [
+        {
+          "name": "1. Before: ask /chat about returns",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"returns-before\",\n  \"message\": \"How many days do I have to return a laptop?\"\n}"
+            },
+            "description": "The model has never seen our policy. Compare its answer with returns.md."
+          }
+        },
+        {
+          "name": "2. Same question, with the policy pasted in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"returns-pasted\",\n  \"message\": \"Here is the ShopNest returns policy:\\n\\n# Returns\\n\\n## Return window\\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days.\\n\\n## Condition of a returned item\\nThe laptop must come back with its charger, box and all papers. A laptop with physical damage or a broken seal on the battery cannot be returned.\\n\\n## How the money comes back\\nAsk the assistant for a return and confirm it. The refund starts at once, a courier picks the item up within 2 working days, and the money goes back to the same card or account you paid with. The bank can take 5 to 7 working days to show it.\\n\\nHow many days do I have to return a laptop?\"\n}"
+            },
+            "description": "A new chat, so the first answer is not in its memory."
+          }
+        },
+        {
+          "name": "3. Compare three sentences by meaning",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/compare",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sentences\": [\n    \"How many days do I have to return a laptop?\",\n    \"Can I send it back if I don't like it?\",\n    \"Is this laptop good for gaming?\"\n  ]\n}"
+            },
+            "description": "Sentences 1 and 3 share the word laptop. Sentences 1 and 2 share only the meaning."
+          }
+        },
+        {
+          "name": "4. Build the index",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/index",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "Cuts the four policy files into 11 pieces, turns them into numbers and saves policy-index.json."
+          }
+        },
+        {
+          "name": "5. Search only: send it back",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/search",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Can I send it back if I don't like it?\"\n}"
+            },
+            "description": "The chat model is not called here."
+          }
+        },
+        {
+          "name": "6. Ask: return days for a laptop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How many days do I have to return a laptop?\"\n}"
+            },
+            "description": "Search, then an answer from the pieces we found."
+          }
+        },
+        {
+          "name": "7. Ask: delivery for 450 dollars",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Is delivery free if I spend 450 dollars?\"\n}"
+            },
+            "description": "The model has to use the rule, not only copy it."
+          }
+        },
+        {
+          "name": "8. The same question with the ready-made advisor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/ask-with-advisor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How many days do I have to return a laptop?\"\n}"
+            },
+            "description": "Compare this request with request 6 in the log."
+          }
+        },
+        {
+          "name": "9. Search only: student discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/search",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Do you have a student discount?\"\n}"
+            },
+            "description": "No policy covers this, and three pieces still come back."
+          }
+        },
+        {
+          "name": "10. Ask: student discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Do you have a student discount?\"\n}"
+            },
+            "description": "The prompt tells the model to say it does not know."
+          }
+        },
+        {
+          "name": "11. Policy changed: search for the return days",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/policies/search",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How many days do I have to return a laptop?\"\n}"
+            },
+            "description": "Send it after the restart, and once more after request 4."
+          }
+        }
+      ]
     }
   ]
 }

@@ -9,6 +9,7 @@ This is the project we build in the Spring AI module: a shopping assistant for S
 | 1. Intro to LLMs and Prompt Engineering | `class-1` | `POST /chat`: one `ChatClient` call with the shop's rules |
 | 2. Turning Messy Input into Trusted Data | `class-2` | `POST /find`: the model fills `SearchCriteria` (structured output), Java checks it, the catalog service returns real products |
 | 3. Memory, retry loops and safe confirmation | `class-3` | Chat memory per chat (`conversationId`), the logger that prints every model call, `validateSchema()`, and `POST /proposals` + `/proposals/{id}/confirm`: Java makes and checks the order, saved in MySQL |
+| 4. Embeddings, vector search and grounded answers | `class-4` | `POST /policies/index`, `/policies/search`, `/policies/ask` and `/policies/ask-with-advisor` (the ready-made `QuestionAnswerAdvisor`), plus `/compare` for three sentences: the shop's policy files become searchable pieces, and the model answers only from the pieces we find |
 
 ## Before a class: the given files
 
@@ -19,6 +20,7 @@ The folder `given/` has the files to add **before** each class. Some are starter
 | 1 | `given/class-1/` | Nothing. It holds the starter project. |
 | 2 | `given/class-2/` | Tag `class-1` |
 | 3 | `given/class-3/` | Tag `class-2` |
+| 4 | `given/class-4/` | Tag `class-3` |
 
 Each folder has a `README.md` that says where every file goes, and which lines to add to `pom.xml` and `application.properties`.
 
@@ -46,7 +48,7 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
 
 ## Tests
 
-`mvn test` runs the Java checks on `SearchCriteria` and, from Class 3, on the order rules. They need no key, no MySQL and no other service.
+`mvn test` runs the Java checks on `SearchCriteria`, from Class 3 on the order rules, and from Class 4 on the policy index. They need no key, no MySQL and no other service.
 
 ## Run it
 
