@@ -4,6 +4,8 @@ package com.scaler.shopnest.assistant.policy;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,19 +34,24 @@ public class PolicyController {
 
     // Only the search. The chat model is not called here.
     @PostMapping("/policies/search")
-    public List<Match> search(@RequestBody Question body) {
-        return policies.search(body.message()).stream()
+    public List<Match> search(@AuthenticationPrincipal Jwt jwt, @RequestBody Question body) {
+        return policies.search(body.message(), isStaff(jwt)).stream()
                 .map(d -> new Match((String) d.getMetadata().get("file"), d.getScore(), d.getText()))
                 .toList();
     }
 
     @PostMapping("/policies/ask")
-    public Answer ask(@RequestBody Question body) {
-        return new Answer(policies.ask(body.message()));
+    public PolicyService.Answer ask(@AuthenticationPrincipal Jwt jwt, @RequestBody Question body) {
+        return policies.ask(body.message(), isStaff(jwt));
     }
 
     @PostMapping("/policies/ask-with-advisor")
-    public Answer askWithAdvisor(@RequestBody Question body) {
-        return new Answer(policies.askWithAdvisor(body.message()));
+    public Answer askWithAdvisor(@AuthenticationPrincipal Jwt jwt, @RequestBody Question body) {
+        return new Answer(policies.askWithAdvisor(body.message(), isStaff(jwt)));
+    }
+
+    // Class 5: the role comes from the signed token, never from the question or the body.
+    static boolean isStaff(Jwt jwt) {
+        return "ADMIN".equals(jwt.getClaimAsString("role"));
     }
 }
