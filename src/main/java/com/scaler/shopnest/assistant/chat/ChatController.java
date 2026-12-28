@@ -4,6 +4,7 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 import java.util.List;
 
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,8 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.scaler.shopnest.assistant.catalog.CatalogClient;
+import com.scaler.shopnest.assistant.policy.PolicyController;
 
 import lombok.RequiredArgsConstructor;
+import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,11 +34,24 @@ public class ChatController {
 
     @PostMapping("/chat")
     public ChatReply chat(@AuthenticationPrincipal Jwt jwt, @RequestBody ChatRequest body) { // jwt: Class 3
-        // Class 3: memory needs to know which chat this message belongs to.
+        needChatId(body);
+        return new ChatReply(assistant.ask(jwt.getSubject(), PolicyController.isStaff(jwt), body.conversationId(), body.message()));
+    }
+
+    // Class 6: one small event for every piece of the answer.
+    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<ChatReply> stream(@AuthenticationPrincipal Jwt jwt, @RequestBody ChatRequest body) {
+        needChatId(body);
+        return assistant.stream(jwt.getSubject(), PolicyController.isStaff(jwt), body.conversationId(), body.message())
+                .map(ChatReply::new)
+                .subscribeOn(Schedulers.boundedElastic()); // without this, all the pieces arrive together at the end
+    }
+
+    // Class 3: memory needs to know which chat this message belongs to.
+    private void needChatId(ChatRequest body) {
         if (body.conversationId() == null || body.conversationId().isBlank()) {
             throw new ResponseStatusException(BAD_REQUEST, "conversationId is required");
         }
-        return new ChatReply(assistant.ask(jwt.getSubject(), body.conversationId(), body.message()));
     }
 
     // >>> Class 2

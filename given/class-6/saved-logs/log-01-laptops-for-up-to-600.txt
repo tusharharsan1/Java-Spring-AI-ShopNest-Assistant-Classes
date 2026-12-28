@@ -1,0 +1,16 @@
+13:12:43.316 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Show me laptops for up to 600 dollars
+13:12:44.557 DEBUG response: 
+    MODEL ASKS   searchProducts {"maxPrice":600,"query":"laptop"}
+    (266 tokens in, 22 out)
+13:12:44.561 DEBUG Executing tool call: searchProducts
+13:12:44.568 INFO  CATALOG CALL query=laptop maxPrice=600
+13:12:44.594 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Show me laptops for up to 600 dollars
+    MODEL ASKS   searchProducts {"maxPrice":600,"query":"laptop"}
+    TOOL RESULT  searchProducts [{"name":"Laptop Cooling Pad","category":"Accessories","description":"Cooling pad with 5 fans for laptops up to 17 inch.","price":29.00},{"name":"Laptop Backpack 15.6","category":"Accessories","description":"Water resistant backpack that fits laptops up to 15.6 inch.","price":45.00},{"name":"HP 15s Chromebook","category":"Laptops","description":"15.6 inch Chromebook laptop, 4 GB RAM, 64 GB storage. For school work and video calls.","price":279.00},{"name":"Dell Inspiron 15","category":"Laptops","description":"15.6 inch budget laptop, Intel Core i3, 8 GB RAM, 256 GB SSD. For browsing and office work.","price":399.00},{"name":"Lenovo IdeaPad Slim 3","category":"Lapt...
+13:12:47.710 DEBUG response: 
+    MODEL SAYS   We have three laptops under $600: the HP 15s Chromebook for $279, the Dell Inspiron 15 for $399, and the Lenovo IdeaPad Slim 3 for $549. Would you like more details on any of these?
+    (557 tokens in, 60 out)

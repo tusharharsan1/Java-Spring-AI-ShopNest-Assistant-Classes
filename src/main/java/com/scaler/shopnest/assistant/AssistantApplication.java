@@ -13,7 +13,7 @@ public class AssistantApplication {
         SpringApplication.run(AssistantApplication.class, args);
     }
 
-    // Class 3: where chats are kept. In RAM for now, so a restart forgets them. Class 6 moves them to MySQL.
+    // Class 3: where chats are kept. In RAM for now, so a restart forgets them. Class 7 moves them to MySQL.
     @Bean
     SessionRepository sessionRepository() {
         return InMemorySessionRepository.builder().build();

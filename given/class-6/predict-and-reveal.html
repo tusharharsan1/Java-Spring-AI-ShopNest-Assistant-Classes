@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ShopNest • Predict and reveal</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#192745;--blue:#294db0;--green:#006653;--soft:#edf3ff;--line:#cdd8e9}
+body{margin:0;background:#f3f6fa;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(17px,1.7vw,26px);line-height:1.38}
+main{width:min(1150px,96vw);margin:0 auto;padding:clamp(12px,2vh,24px) 0}
+header,footer,.top,.controls,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.top{justify-content:space-between}
+header{padding:0 2px 14px}
+.brand{font-weight:750;letter-spacing:-.04em}
+.brand span{color:var(--blue);font-weight:540;letter-spacing:-.01em}
+button{font:inherit;font-size:clamp(15px,1.2vw,19px);font-weight:620;background:white;color:var(--ink);border:1px solid var(--line);padding:.63em 1em;border-radius:10px;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #eb870a;outline-offset:3px}
+button:hover:enabled{border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+nav{gap:5px}
+nav button{padding:0;width:40px;min-height:40px;border-radius:50%;font-variant-numeric:tabular-nums}
+nav button[aria-current=true],#advance{color:white;background:var(--blue);border-color:var(--blue)}
+#advance{min-width:9em}
+article{border-radius:20px;border:1px solid var(--line);background:white;padding:clamp(18px,3.1vw,40px);box-shadow:0 10px 36px #243b6110}
+.top{color:var(--blue);font-size:.76em;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+h1{margin:.5em 0 .65em;line-height:1.13;font-size:clamp(27px,3.1vw,46px);letter-spacing:-.035em;text-wrap:balance}
+p{margin:0}
+.line{display:grid;align-items:baseline;grid-template-columns:23% 1fr;gap:14px;padding:.48em .8em;background:var(--soft);border-radius:9px;margin:6px 0;overflow-wrap:anywhere}
+.line b{font-size:.88em;color:var(--blue);font-weight:650}
+.answer .line{background:#eaf7f1}
+.answer .line b,.answer .top{color:var(--green)}
+.answer{margin-top:1em}
+.answer p{font-weight:610;letter-spacing:-.01em;padding-top:.5em}
+.cover{margin-top:1.3em;padding:1em calc(.8em + 2px);color:#47587b;background:#f8f9fc;border-left:4px solid var(--blue);font-weight:520}
+footer{padding:16px 0 0}
+.small{color:#51617d;font-size:clamp(13px,1.13vw,17px)}
+#refs{max-width:56%}
+.controls{gap:8px}
+@media(max-width:720px){.line{grid-template-columns:1fr;gap:2px}.top{font-size:.71em}nav button{width:32px;min-height:35px}nav{gap:3px}#refs{max-width:100%}.controls{width:100%;justify-content:flex-end}footer{gap:15px}}
+@media(max-height:815px) and (min-width:880px){body{font-size:clamp(18px,2.65vh,21px)}h1{font-size:clamp(29px,4.5vh,37px);margin:.38em 0}article{padding:17px 24px}.line{padding:.37em .7em}.answer{margin-top:.58em}main{padding:7px 0}header{padding:2px 0 8px}footer{padding:9px 0 4px}}
+@media(max-height:610px) and (min-width:880px){body{font-size:17px}h1{font-size:27px}article{padding:11px 21px}.line{padding:.27em .7em;margin:4px 0}.answer{margin-top:.46em}main{padding:5px 0}footer{padding:6px 0 0}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">ShopNest <span> / Predict and reveal</span></div><nav id="nav" aria-label="Choose a question"></nav></header>
+<article aria-live="polite">
+<div class="top"><span id="topic"></span><span id="page"></span></div>
+<h1 id="title"></h1>
+<div id="givens"></div>
+<div class="cover" id="cover"></div>
+<div class="answer" id="answer" hidden>
+<div class="top">Reveal</div>
+<div id="rows"></div>
+<p id="takeaway"></p>
+</div>
+</article>
+<footer>
+<div class="small" id="refs"></div>
+<div class="controls"><button id="back" type="button">Back</button><button id="advance" type="button">Reveal</button></div>
+</footer>
+</main>
+<script>
+const cases = [
+{topic:"The first tool",q:"Has the catalog been called yet?",
+given:[["Asha","Show me laptops for up to $600."],["First model reply","searchProducts(“laptop”, 600)"]],
+ask:"Vote now. Zero calls or one?",
+rows:[["At this pause","Zero. The model has requested a search."],["Java","Checks the inputs, then calls the catalog once."],["Final count","2 model calls · 1 tool execution · 1 catalog call"]],
+end:"For a ceiling of −$5, the tool still ran. Validation stopped the catalog call.",
+src:"Saved runs · Requests 3–4 · Logs 1–2"},
+{topic:"Whose orders?",q:"Why did Asha hear that she had no orders?",
+given:[["Asha","What did I order, and have I paid for it?"],["Assistant","You haven’t placed any orders yet."],["Order record","Asha has a backpack order for $45, awaiting payment."]],
+ask:"Which value should we inspect before changing the prompt?",
+rows:[["First request","myOrders(“current_user”) returned an empty list."],["Second attempt","A customer number typed into chat led to Ravi’s $32 order."],["After the fix","myOrders() has no customer field. Java passes the logged-in identity."]],
+end:"The session key separates conversations. The database query still needs the correct owner.",
+src:"Saved runs · Requests 5–10 · Logs 3–4"},
+{topic:"Two independent questions",q:"Can two tools fit in one model reply?",
+given:[["Asha","Find me a laptop for up to $600, and how long can I return it?"]],
+ask:"Does the policy search need to wait for a price from the catalog?",
+rows:[["Model call 1","Requests a laptop search and a return-policy search together."],["Java","Runs both tools and sends back their results."],["Model call 2","Combines the product choices and the return window."]],
+end:"2 model calls · 2 tool executions · 1 catalog call. The question supplied enough information for both requests.",
+src:"Saved run · Request 11 · Chat-model counts exclude embeddings."},
+{topic:"Conversation memory",q:"Which of these answers involved a new search?",
+given:[["First question","How long can I return a laptop?   →   10 days"],["Follow-up","What about a mouse?   →   30 days"],["One reminder","Sorry, how many days was it for the laptop?   →   10 days"]],
+ask:"Write three votes in order. Use S for a new search and N for no new search.",
+rows:[["Observed","S · S · N. The first passage already contained both return windows."],["Mouse follow-up","480 + 557 = 1,037 input tokens across two calls."],["Laptop reminder","584 input tokens in one call, with prior messages included."]],
+end:"No new search still means the model reads the conversation. This was one observed path.",
+src:"Saved run · Requests 12–14 · Logs 5–6"},
+{topic:"One result supplies the next input",q:"Same $15 mouse. Did both searches use the same budget?",
+given:[["Both customers","Find me a mouse that costs no more than the backpack I ordered."],["Order results","Asha’s unit price was $45. Ravi’s was $32."],["Both replies","Logitech M185 for $15."]],
+ask:"Write the next search for Asha, then change only the signed-in customer.",
+rows:[["Asha","myOrders()   →   searchProducts(“mouse”, 45)"],["Ravi","myOrders()   →   searchProducts(“mouse”, 32)"],["Each path","3 model calls · 2 tool executions · 1 catalog call"]],
+end:"A $40 mouse would meet only Asha’s ceiling. The $15 result alone could hide a mix-up.",
+src:"Saved run · Requests 20–21 · The $40 mouse is hypothetical."},
+{topic:"Catalog unavailable",q:"Both replies sound reasonable. What did the fix change?",
+given:[["Before","I can’t search for laptops right now. Returns are within 10 days."],["After","I can’t check products right now. The return window is 10 days."]],
+ask:"If the customer replies look fine, where would you look next?",
+rows:[["Before","The tool sent an internal service address to the model."],["After","The tool sent a short unavailable message. The policy lookup still worked."]],
+end:"An empty search means no matches. A failed search means we could not check.",
+src:"Paraphrased replies · Requests 22–23 · Logs 8–9"},
+{topic:"Choosing a tool",q:"What was the first wrong turn?",
+given:[["Asha","Can I return a mouse?"],["Available cards","search1(“Text”) and search2(“Text”). Both descriptions say “Search”."],["First request","search1(“ShopNest return policy mouse”)   →   query must be one word"]],
+ask:"Should we shorten the question or choose a different tool?",
+rows:[["Hidden detail","search1 searches products. The question needs search2, the policy tool."],["Vague cards","In this trace, 5 model calls and 4 tool attempts produced no policy."],["Clear cards","In three comparison runs, 2 model calls returned the 30-day rule."]],
+end:"A shorter keyword can satisfy the Java check and still search the wrong place.",
+src:"Saved log 10 and separate comparison runs · Tool selection varies."},
+{topic:"Streaming",q:"When does Asha learn something useful?",
+given:[["Backpack search","First text after 4.9–6.4 seconds."],["Short answer","The last words followed within 0.2 seconds."]],
+ask:"How much of that wait can Asha spend reading the reply?",
+rows:[["Short reply","At most 0.2 seconds between the first and last text in these runs."],["Long reply","In a separate no-tool trial, first text arrived around 1 second and the end at 4–6 seconds."]],
+end:"Measure the first verified price as well as the first text. A progress message tells Asha what is happening.",
+src:"Separate timing trials · Different tasks · No claim of total time saved."},
+{topic:"Your turn",q:"Which backpack sets the budget?",
+given:[["Asha","Find me a mouse that costs no more than my backpack."],["Her orders","Two backpacks, one for $35 and another for $60."],["Then","She picks the $35 backpack, but the catalog is down."]],
+ask:"Take 45 seconds. Write what happens before and after she chooses.",
+rows:[["Access","Read only Asha’s orders, using her signed-in account."],["Clarify","Ask which backpack she means before setting a ceiling."],["Search","After she chooses, request searchProducts(“mouse”, 35)."],["Respond","Prices could not be checked. Do not claim there are no mice."]],
+end:"Now Asha says “Buy the Dell.” Which decision should the customer keep?",
+src:"Independent practice · Hypothetical scenario"}
+]
+const byId=id=>document.getElementById(id)
+let index=0,openAnswer=false
+function pairs(id,items){
+ const target=byId(id)
+ target.replaceChildren()
+ for(const [label,detail] of items){
+   const div=document.createElement('div'),b=document.createElement('b'),span=document.createElement('span')
+   div.className='line'; b.textContent=label;span.textContent=detail;div.append(b,span);target.append(div)
+ }
+}
+function show(i,answer=false){
+ index=i;openAnswer=answer
+ const item=cases[i]
+ byId('page').textContent=String(i+1).padStart(2,'0')+' / '+String(cases.length).padStart(2,'0')
+ byId('topic').textContent=item.topic
+ byId('title').textContent=item.q
+ pairs('givens',item.given)
+ byId('cover').textContent=item.ask
+ byId('cover').hidden=answer
+ byId('answer').hidden=!answer
+ pairs('rows',item.rows)
+ byId('takeaway').textContent=item.end
+ byId('refs').textContent=answer?item.src:'Use ← and → to step through the cases.'
+ byId('advance').textContent=answer?(i===cases.length-1?'Start again':'Next case'):'Reveal'
+ byId('back').disabled=i===0&&!answer
+ Array.from(byId('nav').children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)))
+}
+cases.forEach((item,i)=>{
+ const b=document.createElement('button')
+ b.type='button';b.textContent=i+1;b.setAttribute('aria-label',(i+1)+' · '+item.topic)
+ b.onclick=()=>show(i);byId('nav').append(b)
+})
+function forward(){if(openAnswer)show((index+1)%cases.length);else show(index,true)}
+function back(){if(openAnswer)show(index);else if(index>0)show(index-1,true)}
+byId('advance').onclick=forward;byId('back').onclick=back
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(e.key==='ArrowRight'){e.preventDefault();forward()}
+ if(e.key==='ArrowLeft'){e.preventDefault();back()}
+})
+show(0)
+</script>
+</body>
+</html>
+

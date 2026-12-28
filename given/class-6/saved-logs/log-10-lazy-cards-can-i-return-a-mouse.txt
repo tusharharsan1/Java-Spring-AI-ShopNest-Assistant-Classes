@@ -1,0 +1,57 @@
+13:16:32.883 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Can I return a mouse?
+13:16:35.898 DEBUG response: 
+    MODEL ASKS   search1 {"text":"ShopNest return policy mouse"}
+    (148 tokens in, 19 out)
+13:16:35.899 DEBUG Executing tool call: search1
+13:16:35.900 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Can I return a mouse?
+    MODEL ASKS   search1 {"text":"ShopNest return policy mouse"}
+    TOOL RESULT  search1 query must be one word
+13:16:36.723 DEBUG response: 
+    MODEL ASKS   search1 {"text":"return"}
+    (184 tokens in, 15 out)
+13:16:36.724 DEBUG Executing tool call: search1
+13:16:36.725 INFO  CATALOG CALL query=return maxPrice=null
+13:16:36.749 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Can I return a mouse?
+    MODEL ASKS   search1 {"text":"ShopNest return policy mouse"}
+    TOOL RESULT  search1 query must be one word
+    MODEL ASKS   search1 {"text":"return"}
+    TOOL RESULT  search1 []
+13:16:37.438 DEBUG response: 
+    MODEL ASKS   search1 {"text":"policy"}
+    (209 tokens in, 15 out)
+13:16:37.439 DEBUG Executing tool call: search1
+13:16:37.439 INFO  CATALOG CALL query=policy maxPrice=null
+13:16:37.454 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Can I return a mouse?
+    MODEL ASKS   search1 {"text":"ShopNest return policy mouse"}
+    TOOL RESULT  search1 query must be one word
+    MODEL ASKS   search1 {"text":"return"}
+    TOOL RESULT  search1 []
+    MODEL ASKS   search1 {"text":"policy"}
+    TOOL RESULT  search1 []
+13:16:42.769 DEBUG response: 
+    MODEL ASKS   search1 {"text":"ShopNest"}
+    (234 tokens in, 16 out)
+13:16:42.770 DEBUG Executing tool call: search1
+13:16:42.771 INFO  CATALOG CALL query=ShopNest maxPrice=null
+13:16:42.788 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Can I return a mouse?
+    MODEL ASKS   search1 {"text":"ShopNest return policy mouse"}
+    TOOL RESULT  search1 query must be one word
+    MODEL ASKS   search1 {"text":"return"}
+    TOOL RESULT  search1 []
+    MODEL ASKS   search1 {"text":"policy"}
+    TOOL RESULT  search1 []
+    MODEL ASKS   search1 {"text":"ShopNest"}
+    TOOL RESULT  search1 []
+13:16:43.598 DEBUG response: 
+    MODEL SAYS   The tools did not return any information about a return policy. Please check our shop rules for details on returns.
+    (260 tokens in, 22 out)

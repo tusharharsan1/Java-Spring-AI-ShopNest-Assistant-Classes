@@ -51,7 +51,7 @@ public class PolicyController {
     }
 
     // Class 5: the role comes from the signed token, never from the question or the body.
-    static boolean isStaff(Jwt jwt) {
+    public static boolean isStaff(Jwt jwt) {
         return "ADMIN".equals(jwt.getClaimAsString("role"));
     }
 }

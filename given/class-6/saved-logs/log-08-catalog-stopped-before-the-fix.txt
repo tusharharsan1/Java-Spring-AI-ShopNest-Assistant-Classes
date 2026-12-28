@@ -1,0 +1,34 @@
+13:16:10.761 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a laptop for up to 600 dollars, and how long can I return it?
+13:16:14.656 DEBUG response: 
+    MODEL ASKS   searchProducts {"query":"laptop","maxPrice":600}
+    MODEL ASKS   searchPolicies {"question":"How many days do I have to return a laptop?"}
+    (289 tokens in, 47 out)
+13:16:14.657 DEBUG Executing tool call: searchProducts
+13:16:14.661 INFO  CATALOG CALL query=laptop maxPrice=600
+13:16:14.676 DEBUG Executing tool call: searchPolicies
+13:16:15.256 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a laptop for up to 600 dollars, and how long can I return it?
+    MODEL ASKS   searchProducts {"query":"laptop","maxPrice":600}
+    MODEL ASKS   searchPolicies {"question":"How many days do I have to return a laptop?"}
+    TOOL RESULT  searchProducts I/O error on GET request for "http://localhost:8080/products/search": null
+    TOOL RESULT  searchPolicies [{"file":"returns.md","text":"Return window\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days."},{"file":"returns.md","text":"Condition of a returned item\nThe laptop must come back with its charger, box and all papers. A laptop with physical damage or a broken seal on the battery cannot be returned."},{"file":"warranty.md","text":"Laptop warranty\nEvery laptop has a 1 year warranty from the brand. It covers parts that stop working on their own. It does not cover water damage, a broken screen or damage from a fall."}]
+13:16:16.103 DEBUG response: 
+    MODEL ASKS   searchProducts {"maxPrice":600,"query":"laptop"}
+    (525 tokens in, 22 out)
+13:16:16.105 DEBUG Executing tool call: searchProducts
+13:16:16.105 INFO  CATALOG CALL query=laptop maxPrice=600
+13:16:16.110 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a laptop for up to 600 dollars, and how long can I return it?
+    MODEL ASKS   searchProducts {"query":"laptop","maxPrice":600}
+    MODEL ASKS   searchPolicies {"question":"How many days do I have to return a laptop?"}
+    TOOL RESULT  searchProducts I/O error on GET request for "http://localhost:8080/products/search": null
+    TOOL RESULT  searchPolicies [{"file":"returns.md","text":"Return window\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days."},{"file":"returns.md","text":"Condition of a returned item\nThe laptop must come back with its charger, box and all papers. A laptop with physical damage or a broken seal on the battery cannot be returned."},{"file":"warranty.md","text":"Laptop warranty\nEvery laptop has a 1 year warranty from the brand. It covers parts that stop working on their own. It does not cover water damage, a broken screen or damage from a fall."}]
+    MODEL ASKS   searchProducts {"maxPrice":600,"query":"laptop"}
+    TOOL RESULT  searchProducts I/O error on GET request for "http://localhost:8080/products/search": null
+13:16:17.054 DEBUG response: 
+    MODEL SAYS   I am currently unable to search for laptops due to a technical error. However, regarding our return policy, you can return a laptop within 10 days of delivery as long as it is in its original condition with all accessories.
+    (582 tokens in, 46 out)

@@ -11,6 +11,7 @@ This is the project we build in the Spring AI module: a shopping assistant for S
 | 3. Memory, retry loops and safe confirmation | `class-3` | Chat memory per chat (`conversationId`), the logger that prints every model call, `validateSchema()`, and `POST /proposals` + `/proposals/{id}/confirm`: Java makes and checks the order, saved in MySQL |
 | 4. Embeddings, vector search and grounded answers | `class-4` | `POST /policies/index`, `/policies/search`, `/policies/ask` and `/policies/ask-with-advisor` (the ready-made `QuestionAnswerAdvisor`), plus `/compare` for three sentences: the shop's policy files become searchable pieces, and the model answers only from the pieces we find |
 | 5. Making RAG trustworthy: chunking, access filters and retrieval quality | `class-5` | Staff text never reaches a customer (a label on every piece, a filter from the token's role), a minimum score of 0.65, "I could not find this" from Java without a model call, the source files in every answer, long files cut by size with an overlap, and `POST /policies/check`: 12 questions that show if a change helped |
+| 6. Giving AI hands: tool calling and the agent loop | `class-6` | The model may ask for three tools: `searchProducts`, `myOrders` and `searchPolicies`. Java checks every request, takes the customer and the staff role from the login, sends a safe sentence when a tool fails, and stops the loop after 5 calls of one tool or 8 in total. `POST /chat/stream` sends the answer piece by piece |
 
 ## Before a class: the given files
 
@@ -23,6 +24,7 @@ The folder `given/` has the files to add **before** each class. Some are starter
 | 3 | `given/class-3/` | Tag `class-2` |
 | 4 | `given/class-4/` | Tag `class-3` |
 | 5 | `given/class-5/` | Tag `class-4` |
+| 6 | `given/class-6/` | Tag `class-5` |
 
 Each folder has a `README.md` that says where every file goes, and which lines to add to `pom.xml` and `application.properties`.
 
@@ -50,7 +52,7 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
 
 ## Tests
 
-`mvn test` runs the Java checks on `SearchCriteria`, from Class 3 on the order rules, and from Class 4 on the policy index and search. They need no key, no MySQL and no other service.
+`mvn test` runs the Java checks on `SearchCriteria`, from Class 3 on the order rules, from Class 4 on the policy index and search, and from Class 6 on the tool loop with a fake model. They need no key, no MySQL and no other service.
 
 ## Run it
 
@@ -59,4 +61,7 @@ To see only what a class added, open its commit on GitHub, or run `git diff clas
 3. Send **0 Setup > Sign up (once)**, then **Log in (saves token)**. Every request to the assistant needs this token.
 4. Load the products once: right-click the folder **0b Seed the catalog**, choose **Run**, pick `postman/products.csv` as the data file, and run it. It adds 30 products. Running it again adds copies.
 5. From Class 5 you also need a staff user. Send **Class 5 > 0a. Sign up the staff user (once)**, run `UPDATE users SET role='ADMIN' WHERE email='staff@shopnest.test';` in the database of the auth service, then send **0b. Log in staff**.
-6. Open the folder of the class and send its requests in order.
+6. From Class 6 you also need a second customer and two orders. Send **Class 6 > 0a** to **0j** in order.
+7. Open the folder of the class and send its requests in order.
+
+The free Gemini plan allows 15 model calls in one minute. From Class 6 one question can need 2 or 3 calls. If you get a `500` after a long wait, wait one minute and send it again.

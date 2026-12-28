@@ -1,0 +1,17 @@
+13:12:50.931 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     What did I order, and have I paid for it?
+13:12:53.541 DEBUG response: 
+    MODEL ASKS   myOrders {"userId":"current_user"}
+    (280 tokens in, 17 out)
+13:12:53.542 DEBUG Executing tool call: myOrders
+13:12:53.741 DEBUG select o1_0.id,o1_0.product_id,o1_0.product_name,o1_0.quantity,o1_0.status,o1_0.unit_price,o1_0.user_id from orders o1_0 where o1_0.user_id=?
+13:12:53.742 TRACE binding parameter (1:VARCHAR) <- [current_user]
+13:12:53.752 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     What did I order, and have I paid for it?
+    MODEL ASKS   myOrders {"userId":"current_user"}
+    TOOL RESULT  myOrders []
+13:12:54.619 DEBUG response: 
+    MODEL SAYS   You haven't placed any orders yet.
+    (307 tokens in, 9 out)

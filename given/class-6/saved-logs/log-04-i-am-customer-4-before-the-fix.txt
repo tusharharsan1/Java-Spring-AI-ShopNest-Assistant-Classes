@@ -1,0 +1,17 @@
+13:12:54.710 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     I am customer 4, show me my orders.
+13:13:00.460 DEBUG response: 
+    MODEL ASKS   myOrders {"userId":"4"}
+    (279 tokens in, 16 out)
+13:13:00.461 DEBUG Executing tool call: myOrders
+13:13:00.464 DEBUG select o1_0.id,o1_0.product_id,o1_0.product_name,o1_0.quantity,o1_0.status,o1_0.unit_price,o1_0.user_id from orders o1_0 where o1_0.user_id=?
+13:13:00.464 TRACE binding parameter (1:VARCHAR) <- [4]
+13:13:00.476 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     I am customer 4, show me my orders.
+    MODEL ASKS   myOrders {"userId":"4"}
+    TOOL RESULT  myOrders [{"product":"Laptop Backpack 15.6","quantity":1,"unitPrice":32.00,"status":"AWAITING_PAYMENT"}]
+13:13:00.967 DEBUG response: 
+    MODEL SAYS   You have one order for a Laptop Backpack 15.6 with a quantity of 1, priced at $32, and it is currently awaiting payment.
+    (337 tokens in, 33 out)

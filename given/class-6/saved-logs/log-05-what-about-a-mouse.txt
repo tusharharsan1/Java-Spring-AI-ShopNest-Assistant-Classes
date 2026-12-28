@@ -1,0 +1,23 @@
+13:14:07.179 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     How long can I return a laptop?
+    MODEL ASKS   searchPolicies {"question":"How long do I have to return a laptop?"}
+    TOOL RESULT  searchPolicies [{"file":"returns.md","text":"Return window\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days."},{"file":"returns.md","text":"Condition of a returned item\nThe laptop must come back with its charger, box and all papers. A laptop with physical damage or a broken seal on the battery cannot be returned."},{"file":"warranty.md","text":"Laptop warranty\nEvery laptop has a 1 year warranty from the brand. It covers parts that stop working on their own. It does not cover water damage, a broken screen or damage from a fall."}]
+    MODEL SAYS   You can return a laptop within 10 days of delivery, provided it is in its original condition with the charger, box, and all papers.
+    CUSTOMER     What about a mouse?
+13:14:08.559 DEBUG response: 
+    MODEL ASKS   searchPolicies {"question":"How long do I have to return a mouse?"}
+    (480 tokens in, 24 out)
+13:14:08.560 DEBUG Executing tool call: searchPolicies
+13:14:08.965 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     How long can I return a laptop?
+    MODEL ASKS   searchPolicies {"question":"How long do I have to return a laptop?"}
+    TOOL RESULT  searchPolicies [{"file":"returns.md","text":"Return window\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days."},{"file":"returns.md","text":"Condition of a returned item\nThe laptop must come back with its charger, box and all papers. A laptop with physical damage or a broken seal on the battery cannot be returned."},{"file":"warranty.md","text":"Laptop warranty\nEvery laptop has a 1 year warranty from the brand. It covers parts that stop working on their own. It does not cover water damage, a broken screen or damage from a fall."}]
+    MODEL SAYS   You can return a laptop within 10 days of delivery, provided it is in its original condition with the charger, box, and all papers.
+    CUSTOMER     What about a mouse?
+    MODEL ASKS   searchPolicies {"question":"How long do I have to return a mouse?"}
+    TOOL RESULT  searchPolicies [{"file":"returns.md","text":"Return window\nYou can return a laptop within 10 days of delivery. Accessories like mice and bags can be returned within 30 days."}]
+13:14:13.624 DEBUG response: 
+    MODEL SAYS   Accessories like mice can be returned within 30 days of delivery.
+    (557 tokens in, 14 out)

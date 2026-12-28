@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class CatalogClient {
 
@@ -27,6 +30,7 @@ public class CatalogClient {
 
     // The five cheapest matches. The catalog does the search, we only pass the two fields on.
     public List<Product> search(String query, BigDecimal maxPrice) {
+        log.info("CATALOG CALL query={} maxPrice={}", query, maxPrice); // Class 6
         Page page = http.get()
                 .uri(b -> b.path("/products/search")
                         .queryParam("query", query)

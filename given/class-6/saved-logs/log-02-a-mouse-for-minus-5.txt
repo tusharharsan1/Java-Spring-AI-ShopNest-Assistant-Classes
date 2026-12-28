@@ -1,0 +1,15 @@
+13:12:47.789 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Show me a mouse for minus 5 dollars
+13:12:50.002 DEBUG response: 
+    MODEL ASKS   searchProducts {"maxPrice":-5,"query":"mouse"}
+    (264 tokens in, 20 out)
+13:12:50.003 DEBUG Executing tool call: searchProducts
+13:12:50.007 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Show me a mouse for minus 5 dollars
+    MODEL ASKS   searchProducts {"maxPrice":-5,"query":"mouse"}
+    TOOL RESULT  searchProducts maxPrice must be more than 0
+13:12:50.770 DEBUG response: 
+    MODEL SAYS   Prices cannot be negative, so I cannot find any mice for minus 5 dollars.
+    (304 tokens in, 17 out)
