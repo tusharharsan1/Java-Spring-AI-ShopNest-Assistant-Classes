@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>ShopNest • Predict and reveal</title>
+<title>ShopNest • Guess first</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#192745;--blue:#294db0;--green:#006653;--soft:#edf3ff;--line:#cdd8e9}
@@ -45,79 +45,79 @@ footer{padding:16px 0 0}
 </head>
 <body>
 <main>
-<header><div class="brand">ShopNest <span> / Predict and reveal</span></div><nav id="nav" aria-label="Choose a question"></nav></header>
+<header><div class="brand">ShopNest <span> / Guess first</span></div><nav id="nav" aria-label="Choose a board"></nav></header>
 <article aria-live="polite">
 <div class="top"><span id="topic"></span><span id="page"></span></div>
 <h1 id="title"></h1>
 <div id="givens"></div>
 <div class="cover" id="cover"></div>
 <div class="answer" id="answer" hidden>
-<div class="top">Reveal</div>
+<div class="top">Answer</div>
 <div id="rows"></div>
 <p id="takeaway"></p>
 </div>
 </article>
 <footer>
 <div class="small" id="refs"></div>
-<div class="controls"><button id="back" type="button">Back</button><button id="advance" type="button">Reveal</button></div>
+<div class="controls"><button id="back" type="button">Back</button><button id="advance" type="button">Show the answer</button></div>
 </footer>
 </main>
 <script>
 const cases = [
-{topic:"The first tool",q:"Has the catalog been called yet?",
-given:[["Asha","Show me laptops for up to $600."],["First model reply","searchProducts(“laptop”, 600)"]],
-ask:"Vote now. Zero calls or one?",
-rows:[["At this pause","Zero. The model has requested a search."],["Java","Checks the inputs, then calls the catalog once."],["Final count","2 model calls · 1 tool execution · 1 catalog call"]],
-end:"For a ceiling of −$5, the tool still ran. Validation stopped the catalog call.",
-src:"Saved runs · Requests 3–4 · Logs 1–2"},
-{topic:"Whose orders?",q:"Why did Asha hear that she had no orders?",
-given:[["Asha","What did I order, and have I paid for it?"],["Assistant","You haven’t placed any orders yet."],["Order record","Asha has a backpack order for $45, awaiting payment."]],
-ask:"Which value should we inspect before changing the prompt?",
-rows:[["First request","myOrders(“current_user”) returned an empty list."],["Second attempt","A customer number typed into chat led to Ravi’s $32 order."],["After the fix","myOrders() has no customer field. Java passes the logged-in identity."]],
-end:"The session key separates conversations. The database query still needs the correct owner.",
-src:"Saved runs · Requests 5–10 · Logs 3–4"},
-{topic:"Two independent questions",q:"Can two tools fit in one model reply?",
-given:[["Asha","Find me a laptop for up to $600, and how long can I return it?"]],
-ask:"Does the policy search need to wait for a price from the catalog?",
-rows:[["Model call 1","Requests a laptop search and a return-policy search together."],["Java","Runs both tools and sends back their results."],["Model call 2","Combines the product choices and the return window."]],
-end:"2 model calls · 2 tool executions · 1 catalog call. The question supplied enough information for both requests.",
-src:"Saved run · Request 11 · Chat-model counts exclude embeddings."},
-{topic:"Conversation memory",q:"Which of these answers involved a new search?",
-given:[["First question","How long can I return a laptop?   →   10 days"],["Follow-up","What about a mouse?   →   30 days"],["One reminder","Sorry, how many days was it for the laptop?   →   10 days"]],
-ask:"Write three votes in order. Use S for a new search and N for no new search.",
-rows:[["Observed","S · S · N. The first passage already contained both return windows."],["Mouse follow-up","480 + 557 = 1,037 input tokens across two calls."],["Laptop reminder","584 input tokens in one call, with prior messages included."]],
-end:"No new search still means the model reads the conversation. This was one observed path.",
-src:"Saved run · Requests 12–14 · Logs 5–6"},
-{topic:"One result supplies the next input",q:"Same $15 mouse. Did both searches use the same budget?",
-given:[["Both customers","Find me a mouse that costs no more than the backpack I ordered."],["Order results","Asha’s unit price was $45. Ravi’s was $32."],["Both replies","Logitech M185 for $15."]],
-ask:"Write the next search for Asha, then change only the signed-in customer.",
-rows:[["Asha","myOrders()   →   searchProducts(“mouse”, 45)"],["Ravi","myOrders()   →   searchProducts(“mouse”, 32)"],["Each path","3 model calls · 2 tool executions · 1 catalog call"]],
-end:"A $40 mouse would meet only Asha’s ceiling. The $15 result alone could hide a mix-up.",
-src:"Saved run · Requests 20–21 · The $40 mouse is hypothetical."},
-{topic:"Catalog unavailable",q:"Both replies sound reasonable. What did the fix change?",
-given:[["Before","I can’t search for laptops right now. Returns are within 10 days."],["After","I can’t check products right now. The return window is 10 days."]],
-ask:"If the customer replies look fine, where would you look next?",
-rows:[["Before","The tool sent an internal service address to the model."],["After","The tool sent a short unavailable message. The policy lookup still worked."]],
-end:"An empty search means no matches. A failed search means we could not check.",
-src:"Paraphrased replies · Requests 22–23 · Logs 8–9"},
-{topic:"Choosing a tool",q:"What was the first wrong turn?",
-given:[["Asha","Can I return a mouse?"],["Available cards","search1(“Text”) and search2(“Text”). Both descriptions say “Search”."],["First request","search1(“ShopNest return policy mouse”)   →   query must be one word"]],
-ask:"Should we shorten the question or choose a different tool?",
-rows:[["Hidden detail","search1 searches products. The question needs search2, the policy tool."],["Vague cards","In this trace, 5 model calls and 4 tool attempts produced no policy."],["Clear cards","In three comparison runs, 2 model calls returned the 30-day rule."]],
-end:"A shorter keyword can satisfy the Java check and still search the wrong place.",
-src:"Saved log 10 and separate comparison runs · Tool selection varies."},
-{topic:"Streaming",q:"When does Asha learn something useful?",
-given:[["Backpack search","First text after 4.9–6.4 seconds."],["Short answer","The last words followed within 0.2 seconds."]],
-ask:"How much of that wait can Asha spend reading the reply?",
-rows:[["Short reply","At most 0.2 seconds between the first and last text in these runs."],["Long reply","In a separate no-tool trial, first text arrived around 1 second and the end at 4–6 seconds."]],
-end:"Measure the first verified price as well as the first text. A progress message tells Asha what is happening.",
-src:"Separate timing trials · Different tasks · No claim of total time saved."},
-{topic:"Your turn",q:"Which backpack sets the budget?",
-given:[["Asha","Find me a mouse that costs no more than my backpack."],["Her orders","Two backpacks, one for $35 and another for $60."],["Then","She picks the $35 backpack, but the catalog is down."]],
-ask:"Take 45 seconds. Write what happens before and after she chooses.",
-rows:[["Access","Read only Asha’s orders, using her signed-in account."],["Clarify","Ask which backpack she means before setting a ceiling."],["Search","After she chooses, request searchProducts(“mouse”, 35)."],["Respond","Prices could not be checked. Do not claim there are no mice."]],
-end:"Now Asha says “Buy the Dell.” Which decision should the customer keep?",
-src:"Independent practice · Hypothetical scenario"}
+{topic:"The first tool",q:"The model has replied. Did our shop already search for laptops?",
+given:[["Asha writes","“Show me laptops for up to 600 dollars.”"],["The model replies","searchProducts(“laptop”, 600)"]],
+ask:"How many times has our catalog been called so far? 0, 1, 2, or once for every laptop?",
+rows:[["Right now","0 times. The model only wrote down what it wants."],["After that","Java checks the inputs and calls the catalog once."],["In the end","2 trips to the model, 1 tool, 1 call to the catalog."]],
+end:"You ask your phone for an alarm. Until the clock app sets it, there is no alarm.",
+src:"From a real run. Request 3, log 1."},
+{topic:"Whose orders?",q:"Asha ordered a backpack. Why does our assistant say that she ordered nothing?",
+given:[["Asha writes","“What did I order, and have I paid for it?”"],["She hears","“You haven’t placed any orders yet.”"],["In our database","Asha has one backpack for 45 dollars, not paid yet."]],
+ask:"Is our database wrong? Or did we ask it about the wrong person?",
+rows:[["The model","It asked for myOrders(“current_user”). It had to fill in a customer id, so it made one up."],["The database","It looked for a customer called “current_user”, and there is nobody with this name."]],
+end:"The database was right. Now, what happens if Asha types a customer number herself?",
+src:"From a real run. Request 5, log 3."},
+{topic:"Did it look it up?",q:"Three right answers. Which ones did the model really look up?",
+given:[["Question 1","“How long can I return a laptop?”   →   10 days"],["Question 2","“What about a mouse?”   →   30 days"],["Question 3","“Sorry, how many days was it for the laptop?”   →   10 days"]],
+ask:"Write three letters. S if it searched our shop rules for this answer, N if it didn’t.",
+rows:[["In our run","S, S, N. It searched for the first two answers, and not for the last one."],["Question 2","The first search had already found the rule for the mouse. It searched again anyway."],["Question 3","The answer was already in the chat, so it only read it there."]],
+end:"Asha can’t see any difference. We can, because the log shows every search.",
+src:"From a real run. Requests 12 to 14, logs 5 and 6."},
+{topic:"Two things at once",q:"Asha asks for two things. Does the model have to get them one after the other?",
+given:[["Asha writes","“Find me a laptop for up to 600 dollars, and how long can I return it?”"]],
+ask:"Does it need to see the laptops before it can look up the return days?",
+rows:[["Trip 1","No. The model asks for the laptops and for the return rule in the same reply."],["Our Java","It runs both searches and sends back both results."],["Trip 2","The model writes one answer for Asha."]],
+end:"She told us everything we needed. What if the second search needs a number from the first one?",
+src:"From a real run. Request 11."},
+{topic:"Same answer, two customers",q:"Both got the same mouse. Would you notice if we had mixed them up?",
+given:[["Both write","“Find me a mouse that costs no more than the backpack I ordered.”"],["Their backpacks","Asha’s was 45 dollars. Ravi’s was 32 dollars."],["Both hear","“We have the Logitech M185 for 15 dollars.”"]],
+ask:"Now imagine that we also sell a mouse for 40 dollars. Who may see it?",
+rows:[["Asha","She may see the 40 dollar mouse, because her search goes up to 45 dollars."],["Ravi","He may not see it, because his search goes up to 32 dollars."],["A mix-up","With only the 15 dollar mouse, it would look like a right answer."]],
+end:"So test with a product where the two customers must get different answers.",
+src:"From a real run. Requests 20 and 21. The 40 dollar mouse is invented."},
+{topic:"A tool fails",q:"Our catalog is down, and the answer is still polite. Would you change anything?",
+given:[["Asha writes","“Find me a laptop for up to 600 dollars, and how long can I return it?”"],["She hears","“I can’t search for laptops right now. You can return a laptop within 10 days.”"]],
+ask:"Asha is happy with this. What would you check before you are happy too?",
+rows:[["The model read","I/O error on GET request for “http://localhost:8080/products/search”"],["The problem","The address of our own service went to another company, and nobody noticed."],["Better","“This tool is not available right now, so the answer is not known.”"]],
+end:"A nice answer can hide a leak. Always look at what we sent to the model.",
+src:"From a real run. Requests 22 and 23, logs 8 and 9. The answer is shortened."},
+{topic:"The wrong tool",q:"Our shop has this rule. Why can’t our assistant find it?",
+given:[["Asha writes","“Can I return a mouse?”"],["She hears","“I couldn’t find anything about returns.”"],["The two tools","search1 looks for products, search2 looks in the shop rules. The model can’t know that, because both cards only say “Search”."]],
+ask:"Where did it take the first wrong turn?",
+rows:[["First try","search1(“ShopNest return policy mouse”). It looked for a rule among the products."],["After that","It tried “return”, “policy” and “ShopNest”, always in the same wrong place."],["The price","5 trips to the model, and Asha still has no answer."]],
+end:"New search words don’t help in the wrong place. What would you write on the two cards?",
+src:"From a real run. Request 25, log 10. The answer is shortened."},
+{topic:"Asha is waiting",q:"The words now appear while the model writes them. Did Asha wait less?",
+given:[["Asha writes","“Find me a mouse that costs no more than the backpack I ordered.”"],["First words","after 4.9 to 6.4 seconds"],["Last words","at most 0.2 seconds later"]],
+ask:"How much waiting did we save her here? For which kind of answer would we save more?",
+rows:[["Here","We saved almost no waiting. The model was still deciding what to look up, so there were no words to show."],["A long text","About 700 words, without tools. She starts to read after about 1 second, and the end comes after 4 to 6 seconds."]],
+end:"In another shop, the first words are “Let me check”. Can she compare prices now?",
+src:"Times from several real runs."},
+{topic:"Your turn",q:"Asha has two backpacks. Which one does she mean?",
+given:[["Her orders","One backpack for 35 dollars, and another one for 60 dollars."],["Asha writes","“Find me a mouse that costs no more than my backpack.”"],["Then","We ask her, and she picks the one for 35 dollars. But now our catalog is down."]],
+ask:"You have 45 seconds. Write what happens, step by step.",
+rows:[["Step 1","We read only Asha’s orders, because the login decides whose orders we see."],["Step 2","We ask her which backpack she means. We don’t guess."],["Step 3","The model asks for searchProducts(“mouse”, 35)."],["Step 4","We say that we can’t check the products right now. We don’t say that there are no mice."]],
+end:"One point for each step. How many did you get?",
+src:"This situation is invented."}
 ]
 const byId=id=>document.getElementById(id)
 let index=0,openAnswer=false
@@ -141,8 +141,8 @@ function show(i,answer=false){
  byId('answer').hidden=!answer
  pairs('rows',item.rows)
  byId('takeaway').textContent=item.end
- byId('refs').textContent=answer?item.src:'Use ← and → to step through the cases.'
- byId('advance').textContent=answer?(i===cases.length-1?'Start again':'Next case'):'Reveal'
+ byId('refs').textContent=answer?item.src:'Press → for the answer, and → again for the next board.'
+ byId('advance').textContent=answer?(i===cases.length-1?'Start again':'Next board'):'Show the answer'
  byId('back').disabled=i===0&&!answer
  Array.from(byId('nav').children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)))
 }
