@@ -66,8 +66,8 @@ footer{padding:16px 0 0}
 const cases = [
 {topic:"The first tool",q:"The model has replied. Did our shop already search for laptops?",
 given:[["Asha writes","“Show me laptops for up to 600 dollars.”"],["The model replies","searchProducts(“laptop”, 600)"]],
-ask:"How many times has our catalog been called so far? 0, 1, 2, or once for every laptop?",
-rows:[["Right now","0 times. The model only wrote down what it wants."],["After that","Java checks the inputs and calls the catalog once."],["In the end","2 trips to the model, 1 tool, 1 call to the catalog."]],
+ask:"And who runs this method now? The model, our own Java app, or the catalog?",
+rows:[["Not yet","The model only wrote down what it wants. Nothing has run."],["Who runs it","Our own Java app. It checks the inputs, and then it calls the catalog once."],["In the end","2 trips to the model, 1 tool, 1 call to the catalog."]],
 end:"You ask your phone for an alarm. Until the clock app sets it, there is no alarm.",
 src:"From a real run. Request 3, log 1."},
 {topic:"Whose orders?",q:"Asha ordered a backpack. Why does our assistant say that she ordered nothing?",
