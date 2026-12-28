@@ -2693,7 +2693,25 @@
           }
         },
         {
-          "name": "31. Chat: buy the Dell for me",
+          "name": "31. Steps: show Asha what is happening",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assistant}}/chat/steps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"steps-1\",\n  \"message\": \"Find me a mouse that costs no more than the backpack I ordered.\"\n}"
+            },
+            "description": "The same question as 29. First the steps arrive, one by one, and then the whole answer."
+          }
+        },
+        {
+          "name": "32. Chat: buy the Dell for me",
           "request": {
             "method": "POST",
             "header": [

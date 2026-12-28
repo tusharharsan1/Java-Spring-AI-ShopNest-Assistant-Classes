@@ -34,10 +34,17 @@ public class ShopTools {
 
     record Rule(String file, String text) {}
 
+    // Java can put one of these into the tool context, to hear which tool is running.
+    interface Steps {
+        void show(String step);
+    }
+
     @Tool(description = "Search the ShopNest catalog. Returns up to 5 products, cheapest first.")
     public List<Item> searchProducts(
             @ToolParam(description = "One word, like laptop or mouse") String query,
-            @ToolParam(description = "Highest price in USD. Leave it out when the customer gave no budget", required = false) BigDecimal maxPrice) {
+            @ToolParam(description = "Highest price in USD. Leave it out when the customer gave no budget", required = false) BigDecimal maxPrice,
+            ToolContext context) {
+        tell(context, "Searching our products...");
         String problem = new SearchCriteria(query, maxPrice).problem(); // the same check as in Class 2
         if (problem != null) {
             throw new ResponseStatusException(UNPROCESSABLE_CONTENT, problem);
@@ -50,6 +57,7 @@ public class ShopTools {
     // No field for a customer. The id comes from the signed token, and the model never sees it.
     @Tool(description = "List the orders of the customer who is chatting, with price and payment status.")
     public List<MyOrder> myOrders(ToolContext context) {
+        tell(context, "Looking at your orders...");
         return orders.findByUserId((String) context.getContext().get("userId")).stream()
                 .map(o -> new MyOrder(o.getProductName(), o.getQuantity(), o.getUnitPrice(), o.getStatus()))
                 .toList();
@@ -59,8 +67,16 @@ public class ShopTools {
     public List<Rule> searchPolicies(
             @ToolParam(description = "One full question, like: How many days do I have to return a mouse?") String question,
             ToolContext context) {
+        tell(context, "Reading our shop rules...");
         return policies.search(question, (boolean) context.getContext().get("staff")).stream()
                 .map(d -> new Rule((String) d.getMetadata().get("file"), d.getText()))
                 .toList();
+    }
+
+    // Our own words for the customer. Never the inputs, the results or an error.
+    private void tell(ToolContext context, String step) {
+        if (context.getContext().get("steps") instanceof Steps steps) { // only /chat/steps puts it there
+            steps.show(step);
+        }
     }
 }

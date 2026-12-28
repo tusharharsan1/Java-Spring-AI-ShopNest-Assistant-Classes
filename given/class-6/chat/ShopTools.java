@@ -34,9 +34,21 @@ public class ShopTools {
 
     record Rule(String file, String text) {}
 
+    // Java can put one of these into the tool context, to hear which tool is running.
+    interface Steps {
+        void show(String step);
+    }
+
     // TODO (Part 2): searchProducts
 
     // TODO (Part 3): myOrders
 
     // TODO (Part 4): searchPolicies
+
+    // Our own words for the customer. Never the inputs, the results or an error.
+    private void tell(ToolContext context, String step) {
+        if (context.getContext().get("steps") instanceof Steps steps) { // only /chat/steps puts it there
+            steps.show(step);
+        }
+    }
 }

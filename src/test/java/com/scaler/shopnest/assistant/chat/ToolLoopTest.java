@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -165,6 +166,17 @@ class ToolLoopTest {
         model.neverHappy();
         withAssistant(assistant -> assertEquals(List.of(STOPPED),
                 assistant.stream("1", false, "chat", "Find me a mouse").collectList().block()));
+    }
+
+    // The customer reads our words for every step, and the order still belongs to the login.
+    @Test
+    void theCustomerSeesEveryStep() {
+        when(orders.findByUserId("1")).thenReturn(List.of(order("backpack")));
+        model.askOnce("myOrders", "{}");
+        withAssistant(assistant -> assertEquals(
+                List.of(Map.of("step", "Let me look into that..."), Map.of("step", "Looking at your orders..."), Map.of("answer", "done")),
+                assistant.steps("1", false, "chat", "What did I order?").collectList().block()));
+        assertTrue(model.lastToolResult().contains("backpack"));
     }
 
     // The other setting blocks the tool, but the model may keep asking.

@@ -3,6 +3,7 @@ package com.scaler.shopnest.assistant.chat;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -45,6 +46,14 @@ public class ChatController {
         return assistant.stream(jwt.getSubject(), PolicyController.isStaff(jwt), body.conversationId(), body.message())
                 .map(ChatReply::new)
                 .subscribeOn(Schedulers.boundedElastic()); // without this, all the pieces arrive together at the end
+    }
+
+    // Class 6: first one small event for every step, and then the whole answer.
+    @PostMapping(value = "/chat/steps", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<Map<String, String>> steps(@AuthenticationPrincipal Jwt jwt, @RequestBody ChatRequest body) {
+        needChatId(body);
+        return assistant.steps(jwt.getSubject(), PolicyController.isStaff(jwt), body.conversationId(), body.message())
+                .subscribeOn(Schedulers.boundedElastic(), false); // without "false", a step can wait until the answer is there
     }
 
     // Class 3: memory needs to know which chat this message belongs to.

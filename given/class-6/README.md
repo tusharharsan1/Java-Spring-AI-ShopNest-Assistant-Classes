@@ -8,17 +8,17 @@ All Java files go under `src/main/java/com/scaler/shopnest/assistant/`, and the 
 
 | File | What it is | When |
 |---|---|---|
-| `chat/ShopTools.java` | Starter with `TODO` lines. We type the three tools | Before class |
-| `chat/AssistantService.java` | Starter with `TODO` lines. It replaces the old one | Before class |
+| `chat/ShopTools.java` | Starter with `TODO` lines. We type the three tools, and in Part 7 one more line in each | Before class |
+| `chat/AssistantService.java` | Starter with `TODO` lines. The method `steps` is complete. It replaces the old one | Before class |
 | `chat/ToolErrors.java` | Starter with one `TODO` | Before class |
-| `chat/ChatController.java` | Complete. It passes the staff flag on, and has the new `/chat/stream`. It replaces the old one | Before class |
+| `chat/ChatController.java` | Complete. It passes the staff flag on, and has the new `/chat/stream` and `/chat/steps`. It replaces the old one | Before class |
 | `chat/ShortLog.java` | Complete. The log of the model calls, short enough to read together | Before class |
 | `catalog/CatalogClient.java` | Complete. One new log line. It replaces the old one | Before class |
 | `orders/OrderRepo.java` | Complete. One new method, `findByUserId`. It replaces the old one | Before class |
 | `policy/PolicyController.java` | Complete. `isStaff` is now public. It replaces the old one | Before class |
 | `chat/LazyTools.java` | Two tools with lazy cards, for "Your turn" | In Part 6 |
-| `test/ToolLoopTest.java` | Complete. A fake model that we control | Before class. All 7 tests are green after Part 5 is typed, except the stream test, which needs Part 7 |
-| `saved-logs/` | Ten logs from a real run, for a slow day, or if you can't run the app | When you need them |
+| `test/ToolLoopTest.java` | Complete. A fake model that we control | Before class. After Part 5, 6 of the 8 tests are green. The tests for the stream and for the steps need Part 7 |
+| `saved-logs/` | Eleven logs from a real run, for a slow day, or if you can't run the app | When you need them |
 | `predict-and-reveal.html` | Nine boards with a question and its answer. Open it in a browser. The right arrow key shows the answer | During the class |
 | `postman/ShopNest-Assistant.postman_collection.json` | Import into Postman (it replaces the old one) | Before class |
 

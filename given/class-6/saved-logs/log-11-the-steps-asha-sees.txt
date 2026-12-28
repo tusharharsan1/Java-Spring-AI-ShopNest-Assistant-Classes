@@ -1,0 +1,39 @@
+WHAT ASHA'S APP RECEIVES (seconds after she sent the message)
+
+ 0.0s  data:{"step":"Let me look into that..."}
+ 6.0s  data:{"step":"Looking at your orders..."}
+ 7.4s  data:{"step":"Searching our products..."}
+ 8.9s  data:{"answer":"Your backpack cost $45. I found the Logitech M185 wireless mouse for $15, which is well within your budget!"}
+
+
+WHAT OUR LOG SAYS
+
+18:47:06.980 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a mouse that costs no more than the backpack I ordered.
+18:47:12.938 DEBUG response: 
+    MODEL ASKS   myOrders {}
+    (269 tokens in, 9 out)
+18:47:12.939 DEBUG Executing tool call: myOrders
+18:47:12.942 DEBUG select o1_0.id,o1_0.product_id,o1_0.product_name,o1_0.quantity,o1_0.status,o1_0.unit_price,o1_0.user_id from orders o1_0 where o1_0.user_id=?
+18:47:12.943 TRACE binding parameter (1:VARCHAR) <- [1]
+18:47:12.946 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a mouse that costs no more than the backpack I ordered.
+    MODEL ASKS   myOrders {}
+    TOOL RESULT  myOrders [{"product":"Laptop Backpack 15.6","quantity":1,"unitPrice":45.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"}]
+18:47:14.351 DEBUG response: 
+    MODEL ASKS   searchProducts {"maxPrice":45,"query":"mouse"}
+    (423 tokens in, 21 out)
+18:47:14.352 DEBUG Executing tool call: searchProducts
+18:47:14.353 INFO  CATALOG CALL query=mouse maxPrice=45
+18:47:14.374 DEBUG request: 
+    RULES        You are the ShopNest shopping assistant. Answer in a few short sentences. Only help with shopping at ShopNest. Politely refuse anything else. Get products, prices, orders and shop rules only from the tools. If a tool finds nothing, say so.
+    CUSTOMER     Find me a mouse that costs no more than the backpack I ordered.
+    MODEL ASKS   myOrders {}
+    TOOL RESULT  myOrders [{"product":"Laptop Backpack 15.6","quantity":1,"unitPrice":45.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"},{"product":"Lenovo IdeaPad Slim 3","quantity":1,"unitPrice":549.00,"status":"AWAITING_PAYMENT"}]
+    MODEL ASKS   searchProducts {"maxPrice":45,"query":"mouse"}
+    TOOL RESULT  searchProducts [{"name":"Logitech M185","category":"Accessories","description":"Small wireless mouse, one year battery. Budget pick.","price":15.00}]
+18:47:15.869 DEBUG response: 
+    MODEL SAYS   Your backpack cost $45. I found the Logitech M185 wireless mouse for $15, which is well within your budget!
+    (492 tokens in, 29 out)

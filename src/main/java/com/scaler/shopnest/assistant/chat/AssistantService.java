@@ -53,7 +53,20 @@ public class AssistantService {
     public Flux<String> stream(String userId, boolean staff, String conversationId, String message) {
         return prompt(userId, staff, conversationId, message).stream().chatResponse()
                 .mapNotNull(this::text)
-                .filter(piece -> !piece.isEmpty()); // a tool request arrives as an empty piece
+                .filter(piece -> !piece.isEmpty()); // every trip also sends an empty piece
+    }
+
+    // Class 6: the customer sees every step while it is running, and then the whole answer.
+    public Flux<Map<String, String>> steps(String userId, boolean staff, String conversationId, String message) {
+        return Flux.create(out -> {
+            ShopTools.Steps steps = step -> out.next(Map.of("step", step));
+            steps.show("Let me look into that...");
+            ChatResponse reply = prompt(userId, staff, conversationId, message)
+                    .toolContext(Map.of("steps", steps)) // one more thing in the bag
+                    .call().chatResponse();
+            out.next(Map.of("answer", text(reply)));
+            out.complete();
+        });
     }
 
     private ChatClient.ChatClientRequestSpec prompt(String userId, boolean staff, String conversationId, String message) {
